@@ -58,3 +58,11 @@ ls.add_snippets("php", {
     t({ "", "<?php endif; ?>" }),
   }),
 })
+
+ls.add_snippets("sql", {
+  s("sel", { t("SELECT "), i(1, "*"), t(" FROM "), i(2, "table"), t(" WHERE "), i(3, "1 = 1"), t(";") }),
+  s("ins", { t("INSERT INTO "), i(1, "table"), t(" ("), i(2, "cols"), t(") VALUES ("), i(3), t(");") }),
+  s("upd", { t("UPDATE "), i(1, "table"), t(" SET "), i(2, "col = val"), t(" WHERE "), i(3, "id = "), t(";") }),
+  s("del", { t("DELETE FROM "), i(1, "table"), t(" WHERE "), i(2, "id = "), t(";") }),
+  s("join", { t("JOIN "), i(1, "table"), t(" ON "), i(2, "a.id = b.a_id") }),
+})

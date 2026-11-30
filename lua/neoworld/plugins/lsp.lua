@@ -26,6 +26,7 @@ local ensure_installed = {
   'graphql',
   'gopls',
   'astro',
+  'sqls', -- table/column completion needs a DB connection in ~/.config/sqls/config.yml
 }
 
 mason_lspconfig.setup({
