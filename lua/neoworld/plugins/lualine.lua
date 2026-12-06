@@ -2,7 +2,7 @@ require('lualine').setup {
   options = {
     icons_enabled = true,
     -- themable = true,
-    theme = 'gruvbox',
+    theme = 'ayu',
     section_separators = '',
     component_separators = '',
     disabled_filetypes = {

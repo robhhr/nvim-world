@@ -16,14 +16,13 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
   {
-    "ellisonleao/gruvbox.nvim",
-    lazy = false,
+    "Shatur/neovim-ayu",
     priority = 1000,
     config = function()
-      require("neoworld.plugins.gruvbox")
-      vim.cmd([[colorscheme gruvbox]])
+      require("neoworld.plugins.theme")
+      vim.cmd("colorscheme ayu")
       vim.o.background = require("neoworld.utils.theme").read_mode()
-    end,
+    end
   },
 
   {
