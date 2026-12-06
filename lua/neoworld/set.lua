@@ -1,10 +1,6 @@
 vim.lsp.set_log_level("ERROR")
 vim.g.have_nerd_font = true
 
--- gruvbox reads vim.o.background natively ("light"/"dark"); mode comes from the
--- system theme file via the shared reader in utils/theme.
-vim.o.background = require("neoworld.utils.theme").read_mode()
-
 local options = {
   backup = false,
   breakindent = true,

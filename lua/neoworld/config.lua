@@ -19,9 +19,9 @@ require("lazy").setup({
     "Shatur/neovim-ayu",
     priority = 1000,
     config = function()
+      vim.o.background = require("neoworld.utils.theme").read_mode()
       require("neoworld.plugins.theme")
       vim.cmd("colorscheme ayu")
-      vim.o.background = require("neoworld.utils.theme").read_mode()
     end
   },
 
