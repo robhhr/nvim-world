@@ -118,12 +118,12 @@ local custom_opts = {
   gopls = {
     settings = {
       gopls = {
-        staticcheck = true,
         analyses = {
           unusedparams = true,
           unusedwrite = true,
           nilness = true,
           useany = true,
+          ST1000 = false,
         },
       },
     },
