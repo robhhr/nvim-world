@@ -1,6 +1,6 @@
 vim.g.format_on_save = false
 
-function ToggleFormatOnSave()
+local function toggle_format_on_save()
   vim.g.format_on_save = not vim.g.format_on_save
   if vim.g.format_on_save then
     print("format: enabled")
@@ -9,8 +9,6 @@ function ToggleFormatOnSave()
   end
 end
 
-vim.api.nvim_set_keymap('n', '<leader>fp', ':!./node_modules/.bin/prettier --write %<CR>',
-  { noremap = true, silent = true })
-vim.api.nvim_set_keymap('n', '<leader>fm', ':lua ToggleFormatOnSave()<CR>', { noremap = true, silent = true })
+vim.keymap.set("n", "<leader>fm", toggle_format_on_save, { desc = "Toggle format on save" })
 
 -- format-on-save is handled by conform's built-in `format_on_save`

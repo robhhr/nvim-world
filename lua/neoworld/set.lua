@@ -1,4 +1,4 @@
-vim.lsp.set_log_level("ERROR")
+vim.lsp.log.set_level("ERROR")
 vim.g.have_nerd_font = true
 
 local options = {
@@ -7,7 +7,6 @@ local options = {
   breakindentopt = { 'shift:2', 'min:20', 'sbr' },
   cmdheight = 2,
   -- cursorline = true,
-  encoding = 'utf-8',
   endofline = true,
   expandtab = true,
   fileencoding = 'utf-8',
@@ -28,12 +27,12 @@ local options = {
   signcolumn = "yes",
   smarttab = true,
   softtabstop = 2,
-  statuscolumn = '%s%l   ',
+  statuscolumn = '%s%l %C ',
   swapfile = false,
   tabstop = 2,
   termguicolors = true,
   undofile = true,
-  updatetime = 50,
+  updatetime = 250,
   wrap = true,
 }
 

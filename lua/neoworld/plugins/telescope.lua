@@ -5,23 +5,25 @@ end
 
 telescope.setup({
   defaults = {
-    path_display = { "absolute" },
+    path_display = { "smart" },
   },
   pickers = {
     find_files = {
-      theme = 'dropdown',
+      theme = "dropdown",
     },
     git_files = {
-      theme = 'dropdown'
+      theme = "dropdown",
     },
     live_grep = {
-      theme = 'dropdown'
+      theme = "dropdown",
     },
     buffers = {
-      theme = 'dropdown'
+      theme = "dropdown",
     },
     current_buffer_fuzzy_find = {
-      theme = 'dropdown'
+      theme = "dropdown",
     },
-  }
+  },
 })
+
+pcall(telescope.load_extension, "fzf")

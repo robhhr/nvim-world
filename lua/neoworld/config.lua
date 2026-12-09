@@ -28,7 +28,7 @@ require("lazy").setup({
   {
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
-    event = "BufReadPost",
+    lazy = false,
     build = ":TSUpdate",
     config = function()
       require("neoworld.plugins.treesitter")
@@ -37,9 +37,6 @@ require("lazy").setup({
 
   {
     'stevearc/oil.nvim',
-    ---@module 'oil'
-    ---@type oil.SetupOpts
-    opts = {},
     -- dependencies = { { "echasnovski/mini.icons", opts = {} } },
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
@@ -68,7 +65,10 @@ require("lazy").setup({
       { "<leader>b",  function() require("telescope.builtin").buffers() end,                   desc = "Telescope: Buffers" },
       { "<leader>/",  function() require("telescope.builtin").current_buffer_fuzzy_find() end, desc = "Telescope: Fuzzy Find" },
     },
-    dependencies = { "nvim-lua/plenary.nvim" },
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
+    },
     config = function()
       require("neoworld.plugins.telescope")
     end,
@@ -77,7 +77,10 @@ require("lazy").setup({
   {
     "ThePrimeagen/harpoon",
     branch = "harpoon2",
-    dependencies = { "nvim-lua/plenary.nvim" },
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
+    },
     config = function()
       require("neoworld.plugins.harpoon")
     end,
@@ -111,22 +114,13 @@ require("lazy").setup({
     dependencies = { "kevinhwang91/promise-async" },
     event = "VeryLazy",
     keys = {
-      { "<tab>",   function() return require("fold-cycle").open() end,  desc = "Fold-cycle open",  silent = true },
-      { "<s-tab>", function() return require("fold-cycle").close() end, desc = "Fold-cycle close", silent = true },
+      { "zR", function() require("ufo").openAllFolds() end,             desc = "Open all folds" },
+      { "zM", function() require("ufo").closeAllFolds() end,            desc = "Close all folds" },
+      { "K",  function() require("neoworld.plugins.ufo").peek_or_hover() end, desc = "Peek fold or hover" },
     },
-    init = function()
-      vim.o.foldcolumn = '1'
-      vim.o.foldlevel = 99
-      vim.o.foldlevelstart = 99
-      vim.o.foldenable = true
+    config = function()
+      require("neoworld.plugins.ufo").setup()
     end,
-    opts = {
-      close_fold_kinds_for_ft = {
-        default = { 'imports', 'comment' },
-        json = { 'array' },
-        c = { 'comment', 'region' }
-      },
-    },
   },
 
   { "kylechui/nvim-surround",   version = "*",         event = "VeryLazy", opts = {} },
@@ -160,6 +154,7 @@ require("lazy").setup({
   -- git related
   {
     "lewis6991/gitsigns.nvim",
+    event = { "BufReadPre", "BufNewFile" },
     opts = { current_line_blame = true },
   },
 
@@ -171,35 +166,55 @@ require("lazy").setup({
     keys = {
       { "<leader>z", "<cmd>LazyGit<CR>", desc = "Open LazyGit" },
     },
-    dependencies = { "nvim-lua/plenary.nvim" },
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
+    },
   },
 
-  { "windwp/nvim-autopairs",    event = "InsertEnter", config = true,      opts = {} },
+  { "windwp/nvim-autopairs",    event = "InsertEnter", opts = {} },
 
   -- misc
-  { "numToStr/Comment.nvim",    opts = {} },
-  { "jghauser/fold-cycle.nvim", opts = {} },
+  {
+    "jghauser/fold-cycle.nvim",
+    keys = {
+      { "<tab>",   function() return require("fold-cycle").open() end,  desc = "Fold-cycle open",  silent = true },
+      { "<s-tab>", function() return require("fold-cycle").close() end, desc = "Fold-cycle close", silent = true },
+    },
+    opts = {},
+  },
 
   -- lsp
   {
-    "williamboman/mason.nvim",
+    "mason-org/mason.nvim",
+    cmd = "Mason",
+    opts = {},
+  },
+  {
+    "mason-org/mason-lspconfig.nvim",
+    event = { "BufReadPre", "BufNewFile" },
+    dependencies = {
+      "mason-org/mason.nvim",
+      "neovim/nvim-lspconfig",
+      "hrsh7th/cmp-nvim-lsp",
+    },
     config = function()
       require("neoworld.plugins.lsp")
     end,
   },
-  { "williamboman/mason-lspconfig.nvim" },
-  { "neovim/nvim-lspconfig" },
   {
     "stevearc/conform.nvim",
+    event = "BufWritePre",
+    cmd = "ConformInfo",
     config = function()
       require("neoworld.plugins.conform-nvim")
-    end
+    end,
   },
 
   -- linting (phpcs via project-local ruleset)
   {
     "mfussenegger/nvim-lint",
-    event = { "BufReadPost", "BufWritePost", "InsertLeave" },
+    ft = "php",
     config = function()
       require("neoworld.plugins.nvim-lint")
     end,
@@ -236,16 +251,6 @@ require("lazy").setup({
     },
   },
 
-  -- copilot
-  {
-    "github/copilot.vim",
-    cmd = "Copilot",
-    event = "InsertEnter",
-    init = function()
-      vim.g.copilot_enabled = 0
-    end,
-  },
-
   -- cmp
   {
     "hrsh7th/nvim-cmp",
@@ -254,10 +259,12 @@ require("lazy").setup({
       "hrsh7th/cmp-nvim-lsp",
       "hrsh7th/cmp-buffer",
       "hrsh7th/cmp-path",
-      "hrsh7th/cmp-nvim-lua",
       "saadparwaiz1/cmp_luasnip",
       "L3MON4D3/LuaSnip",
       "onsails/lspkind.nvim",
     },
+    config = function()
+      require("neoworld.plugins.cmp")
+    end,
   },
 })

@@ -7,7 +7,7 @@ conform.setup({
   format_on_save = function()
     if vim.g.format_on_save then
       return {
-        lsp_fallback = true,
+        lsp_format = "fallback",
         async = false,
       }
     end
@@ -29,13 +29,7 @@ conform.setup({
   },
   formatters = {
     phpcbf = {
-      command = "./vendor/bin/phpcbf",
-      cwd = require("conform.util").root_file({ "phpcs.xml.dist", "composer.json", ".git" }),
-    },
-    prettier = {
-      command = "./node_modules/.bin/prettier",
-      args = { "--stdin-filepath", "$FILENAME" },
-      cwd = require("conform.util").root_file({ ".prettierrc", "package.json", ".git" }),
+      cwd = require("conform.util").root_file({ "phpcs.xml.dist", "phpcs.xml", "composer.json", ".git" }),
     },
   },
 })

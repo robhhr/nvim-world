@@ -61,7 +61,8 @@ local function run_lint()
   lint.try_lint()
 end
 
-vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost", "InsertLeave" }, {
+vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost" }, {
+  group = vim.api.nvim_create_augroup("neoworld_lint", { clear = true }),
   callback = run_lint,
 })
 

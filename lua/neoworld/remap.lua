@@ -3,10 +3,9 @@ local keymap = vim.keymap
 vim.g.mapleader = ","
 
 keymap.set("n", "<leader>w", ":w<CR>")
-keymap.set("n", "<leader>wq", ":wq<CR>")
+keymap.set("n", "<leader>W", ":wq<CR>")
 keymap.set("n", "<leader>q", ":q<CR>")
 keymap.set("n", "<leader>Q", ":q!<CR>")
-keymap.set("n", "<leader>so", ":so<CR>")
 
 -- v mode moving lines up/down
 keymap.set("v", "J", ":m '>+1<CR>gv=gv")
@@ -32,5 +31,5 @@ keymap.set("n", "<leader>s",
 keymap.set("n", "<leader><Right>", ":bnext<CR>")
 keymap.set("n", "<leader><Left>", ":bprev<CR>")
 
-keymap.set("n", "<C-q>", ":bdelete! %<CR>")
+keymap.set("n", "<C-q>", ":bdelete<CR>")
 
