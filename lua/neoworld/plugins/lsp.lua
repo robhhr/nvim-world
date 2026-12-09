@@ -1,12 +1,5 @@
-local mason = require('mason')
-local mason_lspconfig = require('mason-lspconfig')
-local lspconfig = require('lspconfig')
-local cmp = require('cmp')
-local cmp_nvim_lsp = require('cmp_nvim_lsp')
-local luasnip = require('luasnip')
-local lspkind = require('lspkind')
-
-mason.setup({})
+local mason_lspconfig = require("mason-lspconfig")
+local cmp_nvim_lsp = require("cmp_nvim_lsp")
 
 vim.o.winborder = "rounded"
 
@@ -15,62 +8,28 @@ vim.diagnostic.config({
 })
 
 local ensure_installed = {
-  'eslint',
-  'ts_ls',
-  'intelephense',
-  'lua_ls',
-  'tailwindcss',
-  'cssls',
-  'html',
-  'vimls',
-  'graphql',
-  'gopls',
-  'astro',
-  'sqls', -- table/column completion needs a DB connection in ~/.config/sqls/config.yml
+  "eslint",
+  "ts_ls",
+  "intelephense",
+  "lua_ls",
+  "tailwindcss",
+  "cssls",
+  "html",
+  "vimls",
+  "graphql",
+  "gopls",
+  "astro",
+  "sqls", -- table/column completion needs a DB connection in ~/.config/sqls/config.yml
 }
 
-mason_lspconfig.setup({
-  ensure_installed = ensure_installed,
-  automatic_enable = true,
+-- Add nvim-cmp's richer completion capabilities to every server
+vim.lsp.config("*", {
+  capabilities = cmp_nvim_lsp.default_capabilities(),
 })
-
--- better to reuse since a lot of the configs are the same
-local function common_on_attach(_, bufnr)
-  local opts = { noremap = true, silent = true }
-  local buf_map = vim.api.nvim_buf_set_keymap
-
-  buf_map(bufnr, "n", "gd", "<Cmd>lua vim.lsp.buf.definition()<CR>", opts)
-  buf_map(bufnr, "n", "gi", "<Cmd>lua vim.lsp.buf.implementation()<CR>", opts)
-  buf_map(bufnr, "n", "K", "<Cmd>lua vim.lsp.buf.hover()<CR>", opts)
-  -- buf_map(bufnr, "n", "<C-[>", "<Cmd>lua vim.lsp.buf.definition()<CR>", opts)
-end
-
-local function lsp_config(server_name, opts)
-  if vim.lsp.config then
-    vim.lsp.config(server_name, opts)
-  else
-    lspconfig[server_name].setup(opts)
-  end
-end
-
--- add nvim-cmp's richer completion capabilities to every server
-local capabilities = cmp_nvim_lsp.default_capabilities()
-
-local default_opts = {
-  on_attach = common_on_attach,
-  capabilities = capabilities,
-}
 
 local custom_opts = {
   intelephense = {
-    root_markers = { "wp-config.php", "wp-includes", "index.php" },
-  },
-  ts_ls = {
-    on_attach = function(_, bufnr)
-      vim.lsp.handlers['textDocument/definition'] = function() end
-      vim.lsp.handlers['textDocument/references'] = function() end
-      common_on_attach(_, bufnr)
-    end,
+    root_markers = { "wp-config.php", "wp-includes", "index.php", "composer.json", ".git" },
   },
   lua_ls = {
     settings = {
@@ -87,7 +46,6 @@ local custom_opts = {
       "css",
       "scss",
       "sass",
-      "postcss",
       "javascript",
       "javascriptreact",
       "typescript",
@@ -104,16 +62,11 @@ local custom_opts = {
     settings = {
       css = {
         lint = {
-          unknownAtRules = "ignore"
-        }
-      }
+          unknownAtRules = "ignore",
+        },
+      },
     },
     filetypes = { "css", "scss", "less" },
-  },
-  graphql = {
-    cmd = { "graphql-lsp", "server", "-m", "stream" },
-    filetypes = { "graphql", "gql", "typescriptreact", "javascriptreact" },
-    root_dir = lspconfig.util.root_pattern(".graphqlrc*", "graphql.config.*", ".git"),
   },
   gopls = {
     settings = {
@@ -130,14 +83,34 @@ local custom_opts = {
   },
 }
 
-for _, server_name in ipairs(ensure_installed) do
-  local opts = vim.tbl_deep_extend("force", {}, default_opts, custom_opts[server_name] or {})
-  lsp_config(server_name, opts)
+for server_name, opts in pairs(custom_opts) do
+  vim.lsp.config(server_name, opts)
 end
 
+mason_lspconfig.setup({
+  ensure_installed = ensure_installed,
+  automatic_enable = true,
+})
+
+local lsp_group = vim.api.nvim_create_augroup("neoworld_lsp", { clear = true })
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = lsp_group,
+  callback = function(args)
+    local opts = { buffer = args.buf, silent = true }
+    vim.keymap.set("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", opts, { desc = "LSP: Definition" }))
+    vim.keymap.set("n", "gi", vim.lsp.buf.implementation, vim.tbl_extend("force", opts, { desc = "LSP: Implementation" }))
+  end,
+})
+
 vim.api.nvim_create_autocmd("BufWritePre", {
+  group = lsp_group,
   pattern = "*.go",
   callback = function(args)
+    if not vim.g.format_on_save then
+      return
+    end
+
     local client = vim.lsp.get_clients({ bufnr = args.buf, name = "gopls" })[1]
     if not client then
       return
@@ -155,68 +128,4 @@ vim.api.nvim_create_autocmd("BufWritePre", {
       end
     end
   end,
-})
-
-cmp.setup({
-  snippet = {
-    expand = function(args)
-      luasnip.lsp_expand(args.body)
-    end,
-  },
-  mapping = cmp.mapping.preset.insert({
-    ['<C-Space>'] = cmp.mapping.complete(),
-    ['<C-f>'] = cmp.mapping(function(fallback)
-      if luasnip.jumpable(1) then
-        luasnip.jump(1)
-      else
-        fallback()
-      end
-    end, { "i", "s" }),
-    ['<C-b>'] = cmp.mapping(function(fallback)
-      if luasnip.jumpable(-1) then
-        luasnip.jump(-1)
-      else
-        fallback()
-      end
-    end, { "i", "s" }),
-    ['<Tab>'] = cmp.mapping(function(fallback)
-      if cmp.visible() then
-        cmp.select_next_item()
-      elseif luasnip.expand_or_jumpable() then
-        luasnip.expand_or_jump()
-      else
-        fallback()
-      end
-    end, { "i", "s" }),
-    ['<S-Tab>'] = cmp.mapping(function(fallback)
-      if cmp.visible() then
-        cmp.select_prev_item()
-      elseif luasnip.jumpable(-1) then
-        luasnip.jump(-1)
-      else
-        fallback()
-      end
-    end, { "i", "s" }),
-    ['<CR>'] = cmp.mapping.confirm({ select = true }),
-  }),
-  formatting = {
-    format = lspkind.cmp_format({
-      mode = 'symbol',
-      maxwidth = {
-        menu = 50,
-        abbr = 50,
-      },
-      ellipsis_char = '...',
-      show_labelDetails = true,
-      before = function(entry, vim_item)
-        return vim_item
-      end
-    })
-  },
-  sources = {
-    { name = 'luasnip', keyword_length = 2 },
-    { name = 'nvim_lsp' },
-    { name = 'path' },
-    { name = 'buffer',  keyword_length = 3 },
-  },
 })

@@ -21,9 +21,6 @@ ls.add_snippets("php", {
     i(1),
     t(" ?>"),
   }),
-})
-
-ls.add_snippets("php", {
   s("phpif", {
     t("<?php if ("),
     i(1, "condition"),
@@ -32,9 +29,6 @@ ls.add_snippets("php", {
     i(2, "// content"),
     t({ "", "<?php endif; ?>" }),
   }),
-})
-
-ls.add_snippets("php", {
   s("phpife", {
     t("<?php if ("),
     i(1),
@@ -46,9 +40,6 @@ ls.add_snippets("php", {
     i(3),
     t({ "", "<?php endif; ?>" }),
   }),
-})
-
-ls.add_snippets("php", {
   s("wploop", {
     t("<?php if (have_posts()) : ?>"),
     t({ "", "  <?php while (have_posts()) : the_post(); ?>" }),
